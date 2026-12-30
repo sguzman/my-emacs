@@ -15,6 +15,7 @@
       } ''
         export HOME="$TMPDIR/home"
         export XDG_STATE_HOME="$TMPDIR/state"
+        export MY_EMACS_DISABLE_NATIVE_COMP=1
         export MY_EMACS_TEST_LAYERS="${expected}"
         mkdir -p "$HOME"
         my-emacs --batch -l ${./tests/smoke.el} -f ert-run-tests-batch-and-exit

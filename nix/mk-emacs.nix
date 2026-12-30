@@ -10,9 +10,21 @@ let
     (with packages; [ evil which-key vertico orderless marginalia consult evil-collection ])
     ++ lib.concatMap (layer: layer.packages packages) selected);
   tools = [ pkgs.ripgrep ] ++ lib.concatMap (layer: layer.tools) selected;
+  compiled = pkgs.runCommand "my-emacs-byte-compiled" { } ''
+    export HOME="$TMPDIR/home"
+    export XDG_STATE_HOME="$TMPDIR/state"
+    export MY_EMACS_DISABLE_NATIVE_COMP=1
+    export MY_EMACS_COMPILE_DIR="$out"
+    mkdir -p "$HOME" "$out/layers"
+    cp ${../emacs/core.el} "$out/core.el"
+    ${lib.concatMapStringsSep "\n" (name:
+      ''cp ${registry.${name}.file} "$out/layers/${name}.el"'') layers}
+    ${editor}/bin/emacs --batch --no-init-file --load ${./byte-compile.el}
+  '';
   init = pkgs.writeText "my-emacs-init.el" ''
-    (load "${../emacs/core.el}" nil nil)
-    ${lib.concatMapStringsSep "\n" (layer: ''(load "${layer.file}" nil nil)'') selected}
+    (load "${compiled}/core.elc" nil nil t)
+    ${lib.concatMapStringsSep "\n" (name:
+      ''(load "${compiled}/layers/${name}.elc" nil nil t)'') layers}
   '';
 in
 assert lib.assertMsg (unknown == [ ]) "my-emacs: unknown layers: ${lib.concatStringsSep ", " unknown}";

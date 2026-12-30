@@ -27,9 +27,17 @@ The leader works in Evil normal and visual states. Insert mode keeps Space for t
 | `SPC s p` / `SPC s l` | Search a project or buffer |
 | `SPC g s` | Magit status |
 | `SPC m f` / `SPC m t` | Format or test using the active language layer |
-| `SPC t t` / `SPC t f` | Toggle the theme or format on save for this buffer |
+| `SPC t t` / `SPC t f` / `SPC t c` | Toggle the theme, format on save, or Lisp byte compilation on save |
 
 Which-key displays available bindings after a short pause. Vertico, Orderless, Marginalia and Consult provide completion and navigation. The initial theme is Modus Operandi.
+
+## Lisp compilation
+
+Each Nix build byte-compiles the bundled configuration and enabled layers. The launcher loads the resulting `.elc` files. After editing the checkout, run `nix run .` again to build and launch the updated configuration.
+
+For writable local Emacs Lisp files, saving in `emacs-lisp-mode` also produces a neighboring `.elc` file. Use `SPC t c` to toggle this for the current buffer. Compilation does not evaluate the saved file in the running session. Use `M-x eval-buffer` when you want to apply its definitions immediately. Remote files, Nix store files and files marked `no-byte-compile` are skipped.
+
+When Emacs supports native compilation, it also uses asynchronous native compilation with a writable cache under the my-emacs state directory. Set `MY_EMACS_DISABLE_NATIVE_COMP=1` to disable that behavior for a launch.
 
 ## Pins and build progress
 

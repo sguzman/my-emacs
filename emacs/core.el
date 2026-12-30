@@ -6,6 +6,19 @@
        (expand-file-name "my-emacs/"
                          (or (getenv "XDG_STATE_HOME") "~/.local/state/"))))
 (make-directory user-emacs-directory t)
+(setq load-prefer-newer t)
+(when (and (getenv "MY_EMACS_DISABLE_NATIVE_COMP")
+           (boundp 'native-comp-jit-compilation))
+  (setq native-comp-jit-compilation nil))
+(when (and (not (getenv "MY_EMACS_DISABLE_NATIVE_COMP"))
+           (fboundp 'native-comp-available-p)
+           (native-comp-available-p))
+  (let ((cache (expand-file-name "eln-cache/" user-emacs-directory)))
+    (make-directory cache t)
+    (add-to-list 'native-comp-eln-load-path cache))
+  (setq native-comp-jit-compilation t
+        native-comp-async-jobs-number 2))
+
 (setq custom-file (expand-file-name "custom.el" user-emacs-directory))
 (when (file-exists-p custom-file)
   (load custom-file nil 'nomessage))
@@ -38,6 +51,43 @@
 (electric-pair-mode 1)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (add-hook 'prog-mode-hook #'hl-line-mode)
+
+(defun my-emacs-compilable-file-p ()
+  "Return non-nil for a writable, local Emacs Lisp source file."
+  (let ((file buffer-file-name))
+    (and file
+         (not buffer-read-only)
+         (not (file-remote-p file))
+         (equal (file-name-extension file) "el")
+         (not (bound-and-true-p no-byte-compile))
+         (not (string-prefix-p "/nix/store/" (file-truename file)))
+         (file-writable-p (file-name-directory file))
+         (not (file-symlink-p (concat (file-name-sans-extension file) ".elc"))))))
+
+(defun my-emacs-byte-compile-after-save ()
+  "Update byte code for the saved local Lisp file."
+  (when (my-emacs-compilable-file-p)
+    (require 'bytecomp)
+    (unless (byte-compile-file buffer-file-name)
+      (display-buffer (get-buffer-create "*Compile-Log*")))))
+
+(define-minor-mode my-emacs-byte-compile-on-save-mode
+  "Byte-compile the current local Emacs Lisp file after saving."
+  :lighter " ByteC"
+  (if my-emacs-byte-compile-on-save-mode
+      (if (and (derived-mode-p 'emacs-lisp-mode)
+               (my-emacs-compilable-file-p))
+          (add-hook 'after-save-hook #'my-emacs-byte-compile-after-save nil t)
+        (setq my-emacs-byte-compile-on-save-mode nil)
+        (user-error "This buffer is not a writable local Lisp file"))
+    (remove-hook 'after-save-hook #'my-emacs-byte-compile-after-save t)))
+
+(defun my-emacs-enable-byte-compilation ()
+  "Enable byte compilation for writable local Lisp files."
+  (when (my-emacs-compilable-file-p)
+    (my-emacs-byte-compile-on-save-mode 1)))
+
+(add-hook 'emacs-lisp-mode-hook #'my-emacs-enable-byte-compilation)
 
 (defvar-local my-emacs-format-function nil)
 (defvar-local my-emacs-test-function nil)
@@ -148,3 +198,4 @@
 ;;; core.el ends here
 
 (define-key my-emacs-leader-map (kbd "t f") #'my-emacs-toggle-format-on-save)
+(define-key my-emacs-leader-map (kbd "t c") #'my-emacs-byte-compile-on-save-mode)

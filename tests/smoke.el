@@ -13,6 +13,34 @@
   (should save-place-mode)
   (should recentf-mode))
 
+(ert-deftest my-emacs-loads-byte-code ()
+  (let ((file (symbol-file 'my-emacs-format-buffer 'defun)))
+    (should file)
+    (should (string-suffix-p ".elc" file))))
+
+(ert-deftest my-emacs-compiles-local-lisp-on-save ()
+  (let* ((dir (make-temp-file "my-emacs-byte-test-" t))
+         (file (expand-file-name "example.el" dir))
+         (compiled (expand-file-name "example.elc" dir))
+         buffer)
+    (unwind-protect
+        (progn
+          (with-temp-file file
+            (insert "(defun my-emacs-byte-test () 42)\n"))
+          (setq buffer (find-file-noselect file))
+          (with-current-buffer buffer
+            (should my-emacs-byte-compile-on-save-mode)
+            (goto-char (point-max))
+            (insert "\n")
+            (save-buffer))
+          (should (file-exists-p compiled))
+          (load compiled nil t t)
+          (should (= (my-emacs-byte-test) 42)))
+      (when (buffer-live-p buffer)
+        (with-current-buffer buffer (set-buffer-modified-p nil))
+        (kill-buffer buffer))
+      (delete-directory dir t))))
+
 (ert-deftest my-emacs-space-leader ()
   (should (eq (lookup-key evil-normal-state-map (kbd "SPC f f")) #'find-file))
   (should (eq (lookup-key evil-visual-state-map (kbd "SPC b b")) #'consult-buffer))
