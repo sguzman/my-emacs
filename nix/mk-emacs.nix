@@ -22,6 +22,7 @@ let
     ${editor}/bin/emacs --batch --no-init-file --load ${./byte-compile.el}
   '';
   init = pkgs.writeText "my-emacs-init.el" ''
+    ;;; my-emacs-init.el --- Generated launcher -*- lexical-binding: t; -*-
     (load "${compiled}/core.elc" nil nil t)
     ${lib.concatMapStringsSep "\n" (name:
       ''(load "${compiled}/layers/${name}.elc" nil nil t)'') layers}
