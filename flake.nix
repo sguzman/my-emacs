@@ -1,15 +1,15 @@
 {
-  description = "A modular, Nix-native Emacs distribution";
+  description = "A Space-led, Nix-native Emacs distribution";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
-  outputs = { self, nixpkgs }:
+  # The package source is pinned by .tack/pins.lock.json.
+  outputs = { self, ... }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      pins = import ./.tack;
+      pkgs = import pins.nixpkgs { inherit system; };
       mkMyEmacs = import ./nix/mk-emacs.nix;
       base = mkMyEmacs { inherit pkgs; };
-      development = mkMyEmacs { inherit pkgs; layers = [ "git" "nix" "rust" ]; };
+      development = mkMyEmacs { inherit pkgs; layers = [ "git" "nix" "rust" "python" ]; };
       smoke = package: expected: pkgs.runCommand "my-emacs-smoke" {
         nativeBuildInputs = [ package ];
       } ''
@@ -20,20 +20,40 @@
         my-emacs --batch -l ${./tests/smoke.el} -f ert-run-tests-batch-and-exit
         touch "$out"
       '';
+      build = pkgs.writeShellApplication {
+        name = "my-emacs-build";
+        runtimeInputs = [ pkgs.rom ];
+        text = ''exec rom build .#default -- "$@"'';
+      };
     in {
       lib = { inherit mkMyEmacs; };
       homeManagerModules.default = import ./nix/home-manager.nix;
-
       packages.${system} = {
         default = base;
         inherit development;
+        inherit (pkgs) tack rom;
+      };
+      apps.${system}.build = {
+        type = "app";
+        program = "${build}/bin/my-emacs-build";
       };
       checks.${system} = {
-        base = smoke base "";
-        development = smoke development "git nix rust";
+        base = smoke base "git";
+        development = smoke development "git nix rust python";
+        tools = pkgs.runCommand "my-emacs-tools" {
+          nativeBuildInputs = [ pkgs.tack pkgs.rom ];
+        } ''
+          tack --version
+          rom --version
+          touch "$out"
+        '';
       };
       devShells.${system}.default = pkgs.mkShell {
-        packages = [ pkgs.git pkgs.nixfmt ];
+        packages = with pkgs; [
+          tack rom git nixfmt fish starship mcfly mcfly-fzf fzf zoxide fd eza
+        ];
+        MCFLY_FUZZY = "2";
+        MCFLY_KEY_SCHEME = "vim";
       };
     };
 }

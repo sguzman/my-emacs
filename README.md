@@ -1,52 +1,84 @@
 # my-emacs
 
-A Nix-native Emacs distribution with optional, Spacemacs-inspired layers. Nix supplies Emacs, packages and external tools. Emacs Lisp supplies editor behavior.
+A Nix-native Emacs distribution with Evil modal editing, a Space leader and optional language layers.
 
-## Run
+## Start
 
-On x86_64 Linux with Nix flakes enabled:
+On x86_64 Linux with Nix flakes enabled, run from this checkout
 
 ```sh
 nix run .
 nix run .#development
+```
+
+The default includes Git. The development example also enables Nix, Rust and Python. The launcher keeps your existing Emacs init untouched and stores writable state under `$XDG_STATE_HOME/my-emacs/` or `~/.local/state/my-emacs/`.
+
+## Space leader
+
+The leader works in Evil normal and visual states. Insert mode keeps Space for typing.
+
+| Keys | Action |
+| --- | --- |
+| `SPC SPC` | Run an Emacs command |
+| `SPC f f` / `SPC f s` / `SPC f r` | Find, save or reopen a file |
+| `SPC b b` / `SPC b k` | Switch or kill a buffer |
+| `SPC w w` / `SPC w s` / `SPC w v` / `SPC w d` | Navigate, split or close windows |
+| `SPC p f` / `SPC p p` / `SPC p c` | Find project files, switch project or compile |
+| `SPC s p` / `SPC s l` | Search a project or buffer |
+| `SPC g s` | Magit status |
+| `SPC m f` / `SPC m t` | Format or test using the active language layer |
+| `SPC t t` / `SPC t f` | Toggle the theme or format on save for this buffer |
+
+Which-key displays available bindings after a short pause. Vertico, Orderless, Marginalia and Consult provide completion and navigation. The initial theme is Modus Operandi.
+
+## Pins and build progress
+
+Tack owns the package-source pin. `.tack/pins.toml` follows `nixos-26.11`, and `.tack/pins.lock.json` records the exact revision and hash. The flake imports that pin and has no separate nixpkgs input or `flake.lock`.
+
+```sh
+nix develop
+tack look
+tack update
 nix flake check
 ```
 
-The default starts the base configuration. The development example adds Git, Nix and Rust layers. It is an example profile, and the default leaves editing style and leader keys undecided. Use `my-emacs` from the built package to launch the editor. The wrapper leaves your existing Emacs init untouched and stores writable state in `$XDG_STATE_HOME/my-emacs/` or `~/.local/state/my-emacs/`. Emacs customization settings in that directory are loaded on startup.
+Review and commit the lockfile diff after an update. The vendored Tack resolver is licensed under EUPL-1.2 in `LICENSE.tack`.
+
+For visual build progress, use
+
+```sh
+nix run .#build
+# Or, inside nix develop
+rom build .#development
+```
+
+The development shell also supplies Fish, Starship, McFly, fzf, zoxide, fd and eza. It does not change your login shell.
+
+## Language layers
+
+The Nix layer provides nixd and Alejandra. Rust uses Eglot and rust-analyzer, with Cargo tests and language-server formatting. Python uses ty, Ruff and pytest commands. The project must provide its own toolchain and dependencies. Launch Emacs from the project's Nix development shell or activated environment so project commands inherit it. Format with `SPC m f`. Toggle format on save for a buffer with `SPC t f`. Tests run through `SPC m t` in the project root.
+
+Language servers start when a supported buffer opens. Python tests require pytest in the project environment. V and Blood adapters remain open for later work.
 
 ## Home Manager
 
-Add this repository as a flake input and import `inputs.my-emacs.homeManagerModules.default` into your Home Manager modules. Then configure
+Import `inputs.my-emacs.homeManagerModules.default` and configure
 
 ```nix
 programs.my-emacs = {
   enable = true;
-  layers = [ "git" "nix" "rust" ];
+  layers = [ "git" "nix" "rust" "python" ];
 };
 ```
 
-This installs the `my-emacs` command. The input can follow your system's `nixpkgs` to use the same package set. Existing Emacs installations and init files are left alone.
+The module installs `my-emacs` using the consuming Home Manager configuration's `pkgs`. To use the exact standalone pin, build the flake's default package instead.
 
-## Custom profiles
+## Extend and verify
 
-The flake exports `lib.mkMyEmacs`. In a consuming flake, build a profile with
-
-```nix
-inputs.my-emacs.lib.mkMyEmacs {
-  inherit pkgs;
-  layers = [ "rust" "nix" ];
-}
-```
-
-Layers load in the specified order. Unknown and duplicate names are rejected. Each entry in `nix/layers.nix` declares its Emacs packages, external tools and Lisp file. Add a layer there and place its Lisp under `emacs/layers/`. The Rust layer starts Eglot for Rust buffers and includes rust-analyzer. Use a project development shell for the Rust toolchain itself.
-
-## Development and verification
+Add layers to `nix/layers.nix` and their Lisp files to `emacs/layers/`. The flake exports `lib.mkMyEmacs { inherit pkgs; layers = [ "git" "rust" ]; }` for custom profiles.
 
 ```sh
-nix develop
 nix flake check
 ```
 
-The development shell includes Git and nixfmt. Run `nixfmt` on changed Nix files. Checks build the base and example profiles and run ERT tests in isolated writable state directories. GitHub Actions checks the committed `flake.lock` without modifying it. Commit any lockfile changes alongside the corresponding input changes. Review input changes with `nix flake update` and run checks before committing.
-
-The Linux package uses PGTK for native Wayland support. Graphical startup and interactive workflows still need human testing. Keybindings, completion, appearance and further layers remain open for selection.
+Checks build both profiles, run ERT tests for leader bindings and layer dependencies, and verify Tack and ROM are available. Graphical startup and live language-server sessions require an interactive test.

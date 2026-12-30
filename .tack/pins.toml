@@ -1,0 +1,4 @@
+# Package source used by the distribution. Update with `tack update`.
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-26.11"
+type = "fetch"

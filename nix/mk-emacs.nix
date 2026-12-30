@@ -1,4 +1,4 @@
-{ pkgs, layers ? [ ] }:
+{ pkgs, layers ? [ "git" ] }:
 let
   inherit (pkgs) lib;
   registry = import ./layers.nix { inherit pkgs; };
@@ -7,8 +7,9 @@ let
   emacs = if pkgs.stdenv.hostPlatform.isLinux then pkgs.emacs-pgtk else pkgs.emacs;
   epkgs = pkgs.emacsPackagesFor emacs;
   editor = epkgs.emacsWithPackages (packages:
-    lib.concatMap (layer: layer.packages packages) selected);
-  tools = lib.concatMap (layer: layer.tools) selected;
+    (with packages; [ evil which-key vertico orderless marginalia consult evil-collection ])
+    ++ lib.concatMap (layer: layer.packages packages) selected);
+  tools = [ pkgs.ripgrep ] ++ lib.concatMap (layer: layer.tools) selected;
   init = pkgs.writeText "my-emacs-init.el" ''
     (load "${../emacs/core.el}" nil nil)
     ${lib.concatMapStringsSep "\n" (layer: ''(load "${layer.file}" nil nil)'') selected}
