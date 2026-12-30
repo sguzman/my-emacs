@@ -47,6 +47,6 @@ nix develop
 nix flake check
 ```
 
-The development shell includes Git and nixfmt. Run `nixfmt` on changed Nix files. Checks build the base and example profiles and run ERT tests in isolated writable state directories. The GitHub Actions workflow generates and commits the initial `flake.lock` after checks pass on main. Commit the lockfile when generating it locally with `nix flake lock`. Review input changes with `nix flake update` and run checks before committing.
+The development shell includes Git and nixfmt. Run `nixfmt` on changed Nix files. Checks build the base and example profiles and run ERT tests in isolated writable state directories. GitHub Actions checks the committed `flake.lock` without modifying it. Commit any lockfile changes alongside the corresponding input changes. Review input changes with `nix flake update` and run checks before committing.
 
 The Linux package uses PGTK for native Wayland support. Graphical startup and interactive workflows still need human testing. Keybindings, completion, appearance and further layers remain open for selection.
