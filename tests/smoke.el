@@ -74,7 +74,7 @@
 
 (ert-deftest my-emacs-selected-layers-loaded ()
   (let ((expected (split-string (or (getenv "MY_EMACS_TEST_LAYERS") "") " " t)))
-    (dolist (name '("git" "nix" "rust" "python" "ruby" "cpp" "haskell" "lean" "v" "blood"))
+    (dolist (name '("git" "nix" "rust" "python" "lua" "javascript" "typescript" "ruby" "cpp" "haskell" "lean" "v" "blood"))
       (should (eq (not (null (featurep (intern (concat "my-emacs-" name)))))
                   (not (null (member name expected))))))))
 
@@ -86,9 +86,12 @@
     (should (executable-find "git"))
     (should (eq (lookup-key evil-normal-state-map (kbd "SPC g s")) #'magit-status)))
   (unless (equal (getenv "MY_EMACS_SKIP_LANGUAGE_TOOLS") "1")
-    (dolist (entry '((my-emacs-nix "nixd" "alejandra")
-                     (my-emacs-rust "rust-analyzer")
-                     (my-emacs-python "ty" "ruff")
+    (dolist (entry '((my-emacs-nix "nil" "alejandra")
+                     (my-emacs-rust "rust-analyzer" "cargo" "rustc")
+                     (my-emacs-python "ty" "ruff" "python3")
+                     (my-emacs-lua "lua-language-server" "lua")
+                     (my-emacs-javascript "typescript-language-server" "node")
+                     (my-emacs-typescript "typescript-language-server" "tsc")
                      (my-emacs-ruby "ruby-lsp")
                      (my-emacs-cpp "clangd")
                      (my-emacs-haskell "haskell-language-server-wrapper")
@@ -113,5 +116,25 @@
         (delay-mode-hooks
           (funcall (caddr entry))
           (should (eq major-mode (caddr entry))))))))
+
+(ert-deftest my-emacs-automatic-language-setup ()
+  "Check file detection, server registration and automatic connection hooks."
+  (require 'eglot)
+  (dolist (entry '((my-emacs-nix "flake.nix" nix-mode "nil" nix-mode-hook)
+                   (my-emacs-rust "main.rs" rust-mode "rust-analyzer" rust-mode-hook)
+                   (my-emacs-python "main.py" python-mode "ty" python-mode-hook)
+                   (my-emacs-lua "main.lua" lua-mode "lua-language-server" lua-mode-hook)
+                   (my-emacs-javascript "main.js" js-mode "typescript-language-server" js-mode-hook)
+                   (my-emacs-javascript "main.jsx" js-jsx-mode "typescript-language-server" js-jsx-mode-hook)
+                   (my-emacs-typescript "main.ts" typescript-mode "typescript-language-server" typescript-mode-hook)
+                   (my-emacs-typescript "main.tsx" my-emacs-tsx-mode "typescript-language-server" my-emacs-tsx-mode-hook)
+                   (my-emacs-v "main.v" my-emacs-v-mode "vls" my-emacs-v-mode-hook)))
+    (when (featurep (car entry))
+      (with-temp-buffer
+        (setq buffer-file-name (expand-file-name (nth 1 entry) temporary-file-directory))
+        (delay-mode-hooks (set-auto-mode))
+        (should (eq major-mode (nth 2 entry)))
+        (should (memq #'eglot-ensure (symbol-value (nth 4 entry))))
+        (should (equal (car (cdr (eglot--lookup-mode major-mode))) (nth 3 entry)))))))
 
 ;;; smoke.el ends here

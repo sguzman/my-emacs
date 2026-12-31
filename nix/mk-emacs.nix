@@ -1,4 +1,4 @@
-{ pkgs, layers ? [ "git" ], includeTools ? true }:
+{ pkgs, layers ? import ./default-layers.nix, includeTools ? true }:
 let
   inherit (pkgs) lib;
   registry = import ./layers.nix { inherit pkgs; };

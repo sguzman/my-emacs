@@ -11,13 +11,13 @@ nix run .
 nix run .#development
 ~~~
 
-The default includes Git. The development profile adds Nix, Rust and Python. An all-language profile is also available
+The default enables Git, Nix, Rust, Python, Lua, JavaScript, TypeScript and V. Opening a supported file selects its major mode and starts the corresponding Eglot server automatically. The development profile keeps the earlier Git, Nix, Rust and Python selection. An all-language profile is also available
 
 ~~~sh
 nix run .#languages
 ~~~
 
-This profile includes Ruby, C/C++, Haskell, Lean, V and Blood as well. It can download large toolchains. The launcher keeps your existing Emacs init untouched and stores writable state under $XDG_STATE_HOME/my-emacs/ or ~/.local/state/my-emacs/.
+This profile includes Ruby, C/C++, Haskell, Lean and Blood as well. The default already downloads language servers, Rust tools, Node, Python and V tools. The all-language profile can download substantially more. The launcher keeps your existing Emacs init untouched and stores writable state under $XDG_STATE_HOME/my-emacs/ or ~/.local/state/my-emacs/.
 
 ## Space leader
 
@@ -94,9 +94,12 @@ The development shell also supplies Fish, Starship, McFly, fzf, zoxide, fd and e
 | Layer | Integration |
 | --- | --- |
 | Git | Magit and diff-hl |
-| Nix | nix-mode, nixd and Alejandra |
-| Rust | rust-mode, rust-analyzer, formatting and Cargo tests |
-| Python | ty, Ruff and pytest commands |
+| Nix | nix-mode, nil and Alejandra |
+| Rust | rust-mode, rust-analyzer, Cargo and rustc |
+| Python | python-mode, ty, Ruff and pytest commands |
+| Lua | lua-mode and lua-language-server |
+| JavaScript | js-mode, JSX support and typescript-language-server |
+| TypeScript | typescript-mode, basic TSX highlighting and typescript-language-server |
 | Ruby | ruby-mode, ruby-lsp and a configurable test command |
 | C/C++ | Built-in modes and clangd |
 | Haskell | haskell-mode, HLS and Cabal tests |
@@ -104,7 +107,7 @@ The development shell also supplies Fish, Starship, McFly, fzf, zoxide, fd and e
 | V | Basic V mode, VLS and V tests |
 | Blood | Basic syntax mode and Blood tests |
 
-The language servers start when supported buffers open. Project toolchains and dependencies must be compatible with their servers. Python tests require pytest in the project environment. Ruby tests default to bundle exec rake test. Customize the Ruby, Haskell or V test command with the corresponding my-emacs-*-test-command variable. Lean has no infoview integration yet. Blood has no language server integration yet. V uses the .v extension when its layer is enabled, which can conflict with other languages using that extension.
+The language servers start when supported buffers open. Use M-x eglot-events-buffer to inspect server messages and M-x eglot-reconnect to reconnect. Project toolchains and dependencies must be compatible with their servers. Python tests require pytest in the project environment. Ruby tests default to bundle exec rake test. Customize the Ruby, Haskell or V test command with the corresponding my-emacs-*-test-command variable. Lean has no infoview integration yet. Blood has no language server integration yet. V uses the .v extension when its layer is enabled, which can conflict with other languages using that extension.
 
 ## Home Manager
 
@@ -113,7 +116,7 @@ Import inputs.my-emacs.homeManagerModules.default and configure
 ~~~nix
 programs.my-emacs = {
   enable = true;
-  layers = [ "git" "nix" "rust" "python" ];
+  layers = [ "git" "nix" "rust" "python" "lua" "javascript" "typescript" "v" ];
 };
 ~~~
 
@@ -127,4 +130,4 @@ Add layers to nix/layers.nix and their Lisp files to emacs/layers/. Shared featu
 nix flake check
 ~~~
 
-Checks build the default and development profiles, compile and exercise all language layers, build the pinned Blood and VLS tools, verify font selection, and run ERT tests for leader bindings and configuration. The all-language Lisp smoke test omits language toolchain builds. Graphical startup, live language servers, debugging and terminal interaction need a local session.
+Checks build the default, minimal and development profiles, compile and exercise all language layers, build the pinned Blood and VLS tools, verify font selection, and run ERT tests for leader bindings, file detection, server registration and configuration. The all-language Lisp smoke test omits language toolchain builds. Graphical startup, live language servers, debugging and terminal interaction need a local session.

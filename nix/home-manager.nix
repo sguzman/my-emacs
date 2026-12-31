@@ -7,8 +7,8 @@ in {
     enable = lib.mkEnableOption "my-emacs";
     layers = lib.mkOption {
       type = lib.types.listOf (lib.types.enum names);
-      default = [ "git" ];
-      description = "Optional my-emacs layers, loaded in the given order.";
+      default = import ./default-layers.nix;
+      description = "My-emacs layers, loaded in the given order.";
     };
   };
 

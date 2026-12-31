@@ -7,7 +7,7 @@
   (font-lock-add-keywords
    nil '(("\\_<\\(module\\|import\\|fn\\|mut\\|struct\\|enum\\|interface\\|pub\\|or\\|defer\\|go\\|match\\|select\\|const\\|type\\|map\\|chan\\)\\_>" . font-lock-keyword-face))))
 (add-to-list 'auto-mode-alist '("\\.v\\'" . my-emacs-v-mode))
-(add-to-list 'eglot-server-programs '(my-emacs-v-mode . ("vls")))
+(add-to-list 'eglot-server-programs '((my-emacs-v-mode :language-id "v") . ("vls")))
 (add-hook 'my-emacs-v-mode-hook #'eglot-ensure)
 (defcustom my-emacs-v-test-command "v test ."
   "Command used to run V tests."

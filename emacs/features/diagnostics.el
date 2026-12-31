@@ -28,5 +28,15 @@
     (user-error "Eglot is not managing this buffer"))
   (eglot-format-buffer))
 
+(defun my-emacs-register-web-server ()
+  "Register a shared JavaScript and TypeScript language server."
+  (require 'eglot)
+  (add-to-list 'eglot-server-programs
+               '(((js-mode :language-id "javascript")
+                  (js-jsx-mode :language-id "javascriptreact")
+                  (typescript-mode :language-id "typescript")
+                  (my-emacs-tsx-mode :language-id "typescriptreact"))
+                 . ("typescript-language-server" "--stdio"))))
+
 (provide 'my-emacs-diagnostics)
 ;;; diagnostics.el ends here

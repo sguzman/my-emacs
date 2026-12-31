@@ -9,7 +9,9 @@
       pkgs = import pins.nixpkgs { inherit system; };
       mkMyEmacs = import ./nix/mk-emacs.nix;
       languageTools = import ./nix/language-tools.nix { inherit pkgs; };
-      allLayers = [ "git" "nix" "rust" "python" "ruby" "cpp" "haskell" "lean" "v" "blood" ];
+      defaultLayers = import ./nix/default-layers.nix;
+      allLayers = defaultLayers ++ [ "ruby" "cpp" "haskell" "lean" "blood" ];
+      minimal = mkMyEmacs { inherit pkgs; layers = [ "git" ]; };
       base = mkMyEmacs { inherit pkgs; };
       development = mkMyEmacs { inherit pkgs; layers = [ "git" "nix" "rust" "python" ]; };
       languages = mkMyEmacs { inherit pkgs; layers = allLayers; };
@@ -46,7 +48,8 @@
       };
       checks.${system} = {
         fonts = (import ./nix/fonts.nix { inherit pkgs; }).check;
-        base = smoke base "git" false;
+        base = smoke base (pkgs.lib.concatStringsSep " " defaultLayers) false;
+        minimal = smoke minimal "git" false;
         development = smoke development "git nix rust python" false;
         # Exercise all Lisp layers without building every language toolchain.
         languages = smoke languageSmoke (pkgs.lib.concatStringsSep " " allLayers) true;

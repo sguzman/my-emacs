@@ -10,17 +10,32 @@ in {
   nix = {
     file = ../emacs/layers/nix.el;
     packages = epkgs: [ epkgs.nix-mode ];
-    tools = [ pkgs.nixd pkgs.alejandra ];
+    tools = [ pkgs.nil pkgs.alejandra ];
   };
   rust = {
     file = ../emacs/layers/rust.el;
     packages = epkgs: [ epkgs.rust-mode ];
-    tools = [ pkgs.rust-analyzer ];
+    tools = [ pkgs.rust-analyzer pkgs.cargo pkgs.rustc ];
   };
   python = {
     file = ../emacs/layers/python.el;
     packages = epkgs: [ ];
-    tools = [ pkgs.ty pkgs.ruff ];
+    tools = [ pkgs.ty pkgs.ruff pkgs.python3 ];
+  };
+  lua = {
+    file = ../emacs/layers/lua.el;
+    packages = epkgs: [ epkgs.lua-mode ];
+    tools = [ pkgs.lua-language-server pkgs.lua ];
+  };
+  javascript = {
+    file = ../emacs/layers/javascript.el;
+    packages = epkgs: [ ];
+    tools = [ pkgs.typescript-language-server pkgs.typescript pkgs.nodejs ];
+  };
+  typescript = {
+    file = ../emacs/layers/typescript.el;
+    packages = epkgs: [ epkgs.typescript-mode ];
+    tools = [ pkgs.typescript-language-server pkgs.typescript pkgs.nodejs ];
   };
   ruby = {
     file = ../emacs/layers/ruby.el;
