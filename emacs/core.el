@@ -184,16 +184,6 @@
 (dolist (map (list evil-normal-state-map evil-visual-state-map evil-motion-state-map))
   (define-key map (kbd "SPC") my-emacs-leader-map))
 
-(defun my-emacs-toggle-theme ()
-  "Toggle between the built-in Modus light and dark themes."
-  (interactive)
-  (let ((next (if (memq 'modus-operandi custom-enabled-themes)
-                  'modus-vivendi 'modus-operandi)))
-    (mapc #'disable-theme custom-enabled-themes)
-    (load-theme next t)))
-
-(load-theme 'modus-operandi t)
-
 (defconst my-emacs-font-family "My Emacs Mono"
   "Font family mapping Krypton Bold to normal and ExtraBold to bold.")
 

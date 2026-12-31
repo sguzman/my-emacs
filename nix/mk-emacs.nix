@@ -4,7 +4,7 @@ let
   registry = import ./layers.nix { inherit pkgs; };
   unknown = lib.subtractLists (builtins.attrNames registry) layers;
   selected = map (name: registry.${name}) layers;
-  features = [ "appearance" "navigation" "editing" "help" "diagnostics" "org" "terminal" "debug" ];
+  features = [ "system-theme" "appearance" "navigation" "editing" "help" "diagnostics" "org" "terminal" "debug" ];
   emacs = if pkgs.stdenv.hostPlatform.isLinux then pkgs.emacs-pgtk else pkgs.emacs;
   epkgs = pkgs.emacsPackagesFor emacs;
   editor = epkgs.emacsWithPackages (packages:

@@ -46,7 +46,8 @@ Press Space in Evil normal, visual or motion state. Insert state keeps Space for
 | SPC o a / SPC o c / SPC o l | Open Org agenda, capture or store a link |
 | SPC a t / SPC a v | Open a Fish terminal in this or another window |
 | SPC d d / SPC d b / SPC d n / SPC d s / SPC d c / SPC d q | Start, set a breakpoint, step, continue or quit debugging |
-| SPC t t / SPC t f / SPC t c | Toggle the theme, format on save or Lisp compilation on save |
+| SPC t a / SPC t t | Follow the system theme or toggle a session override |
+| SPC t f / SPC t c | Toggle format on save or Lisp compilation on save |
 
 Evil also provides modal editing and surround operations. The window and buffer menus stay open for repeated actions. Layouts use persp-mode and can be saved and restored manually.
 
@@ -56,7 +57,7 @@ Graphical frames use Monaspace Krypton with the same weight mapping as the RSCod
 
 Terminal frames use the terminal emulator's font settings. The font-selection check runs in Nix. Graphical rendering still depends on the local display.
 
-The initial theme is Modus Operandi. Use SPC t t to switch to Modus Vivendi. Project file buffers show a breadcrumb in the header line. Programming buffers enable indentation guides.
+The theme follows the desktop color preference through the XDG desktop portal. If the portal has no preference or is unavailable, my-emacs checks `darkman get`. When neither reports a preference, it defaults to Modus Vivendi (dark). Modus Operandi is used for light mode. Changes are applied live through D-Bus signals, with a 60-second fallback check. Use SPC t t to override the theme for this session and SPC t a to resume following the system. Project file buffers show a breadcrumb in the header line. Programming buffers enable indentation guides.
 
 ## Lisp compilation
 

@@ -1,6 +1,7 @@
 ;;; smoke.el --- Distribution smoke tests -*- lexical-binding: t; -*-
 
 (require 'ert)
+(require 'cl-lib)
 
 (ert-deftest my-emacs-core-loaded ()
   (should (featurep 'my-emacs-core))
@@ -67,7 +68,7 @@
   (should-not (eq (lookup-key evil-insert-state-map (kbd "SPC")) my-emacs-leader-map)))
 
 (ert-deftest my-emacs-features-loaded ()
-  (dolist (name '(appearance navigation editing help diagnostics org terminal debug))
+  (dolist (name '(system-theme appearance navigation editing help diagnostics org terminal debug))
     (should (featurep (intern (format "my-emacs-%s" name)))))
   (should (member 'git my-emacs-enabled-layers))
   (should (member 'blood my-emacs-available-layers)))
@@ -136,5 +137,38 @@
         (should (eq major-mode (nth 2 entry)))
         (should (memq #'eglot-ensure (symbol-value (nth 4 entry))))
         (should (equal (car (cdr (eglot--lookup-mode major-mode))) (nth 3 entry)))))))
+
+
+(ert-deftest my-emacs-theme-portal-values ()
+  (should (eq (my-emacs-theme--portal-appearance '((1))) 'dark))
+  (should (eq (my-emacs-theme--portal-appearance '(2)) 'light))
+  (should-not (my-emacs-theme--portal-appearance '(0)))
+  (should-not (my-emacs-theme--portal-appearance nil)))
+
+(ert-deftest my-emacs-theme-system-and-overrides ()
+  (let ((my-emacs-theme-mode 'system)
+        applied)
+    (cl-letf (((symbol-function 'my-emacs-theme--system-appearance)
+               (lambda () 'light))
+              ((symbol-function 'my-emacs-theme-apply)
+               (lambda (appearance) (push appearance applied))))
+      (my-emacs-theme-sync)
+      (should (equal applied '(light)))
+      (my-emacs-theme-set-mode 'dark)
+      (should (equal applied '(dark light)))
+      (my-emacs-theme-sync)
+      (should (equal applied '(dark light)))
+      (my-emacs-theme-set-mode 'system)
+      (should (equal applied '(light dark light)))
+      (my-emacs-theme--portal-changed "org.freedesktop.appearance" "color-scheme" '(1))
+      (should (equal applied '(dark light dark light)))
+      (my-emacs-theme--portal-changed "other" "color-scheme" '(2))
+      (should (equal applied '(dark light dark light))))))
+
+(ert-deftest my-emacs-theme-default-and-binding ()
+  (should (eq my-emacs-theme-mode 'system))
+  (should (memq 'modus-vivendi custom-enabled-themes))
+  (should (eq (lookup-key evil-normal-state-map (kbd "SPC t a"))
+              #'my-emacs-theme-follow-system)))
 
 ;;; smoke.el ends here
