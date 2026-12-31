@@ -6,5 +6,13 @@
     "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
     "narHash": "sha256-8pBgmprtVWV3hA7J31K7NwHl9W8G9B27mjrBEAHa/yM=",
     "lastModified": 1797089183
+  },
+  "nib": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "nib",
+    "rev": "d92048f6f03740c2799939cc95114b5fd14f957e",
+    "narHash": "sha256-mwVRHVOiDlRDLqoepx+9XtePuZvwJ/v2TBISPu3vrx0=",
+    "lastModified": 1798656675
   }
 }

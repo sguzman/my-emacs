@@ -68,7 +68,7 @@ When Emacs supports native compilation, it also uses asynchronous native compila
 
 ## Pins and build progress
 
-Tack owns the package-source pin. .tack/pins.toml follows nixos-26.11, and .tack/pins.lock.json records the exact revision and hash. The flake imports that pin and has no separate nixpkgs input or flake.lock.
+Tack owns the package-source and nib source pins. .tack/pins.toml follows nixos-26.11, and .tack/pins.lock.json records the exact revision and hash. The flake imports that pin and has no separate nixpkgs input or flake.lock.
 
 ~~~sh
 nix develop
@@ -94,7 +94,7 @@ The development shell also supplies Fish, Starship, McFly, fzf, zoxide, fd and e
 | Layer | Integration |
 | --- | --- |
 | Git | Magit and diff-hl |
-| Nix | nix-mode, nil and Alejandra |
+| Nix | nix-mode, Manic Systems nib and Alejandra |
 | Rust | rust-mode, rust-analyzer, Cargo and rustc |
 | Python | python-mode, ty, Ruff and pytest commands |
 | Lua | lua-mode and lua-language-server |
@@ -130,4 +130,4 @@ Add layers to nix/layers.nix and their Lisp files to emacs/layers/. Shared featu
 nix flake check
 ~~~
 
-Checks build the default, minimal and development profiles, compile and exercise all language layers, build the pinned Blood and VLS tools, verify font selection, and run ERT tests for leader bindings, file detection, server registration and configuration. The all-language Lisp smoke test omits language toolchain builds. Graphical startup, live language servers, debugging and terminal interaction need a local session.
+Checks build the default, minimal and development profiles, compile and exercise all language layers, build the pinned Blood and VLS tools, verify font selection and the nib LSP handshake, and run ERT tests for leader bindings, file detection, server registration and configuration. The all-language Lisp smoke test omits language toolchain builds. Graphical startup, live language servers, debugging and terminal interaction need a local session.

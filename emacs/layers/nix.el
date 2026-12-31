@@ -3,7 +3,7 @@
 (require 'eglot)
 (autoload 'nix-mode "nix-mode" nil t)
 (add-to-list 'auto-mode-alist '("\\.nix\\'" . nix-mode))
-(add-to-list 'eglot-server-programs '(nix-mode . ("nil")))
+(add-to-list 'eglot-server-programs '(nix-mode . ("nib" "lsp")))
 (add-hook 'nix-mode-hook #'eglot-ensure)
 
 (defun my-emacs-nix-format ()

@@ -2,3 +2,7 @@
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-26.11"
 type = "fetch"
+
+[inputs.nib]
+url = "github:manic-systems/nib"
+type = "fetch"

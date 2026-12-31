@@ -39,7 +39,7 @@
       packages.${system} = {
         default = base;
         inherit development languages;
-        inherit (languageTools) blood vls;
+        inherit (languageTools) nib blood vls;
         inherit (pkgs) tack rom;
       };
       apps.${system}.build = {
@@ -53,6 +53,13 @@
         development = smoke development "git nix rust python" false;
         # Exercise all Lisp layers without building every language toolchain.
         languages = smoke languageSmoke (pkgs.lib.concatStringsSep " " allLayers) true;
+        nib-lsp = pkgs.runCommand "my-emacs-nib-lsp-check" {
+          nativeBuildInputs = [ languageTools.nib pkgs.python3 pkgs.nix ];
+        } ''
+          nib --version
+          python3 ${./tests/nib-lsp.py} ${languageTools.nib}/bin/nib
+          touch "$out"
+        '';
         language-tools = pkgs.runCommand "my-emacs-language-tools" {
           nativeBuildInputs = [ languageTools.blood languageTools.vls ];
         } ''

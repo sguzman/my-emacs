@@ -10,7 +10,7 @@ in {
   nix = {
     file = ../emacs/layers/nix.el;
     packages = epkgs: [ epkgs.nix-mode ];
-    tools = [ pkgs.nil pkgs.alejandra ];
+    tools = [ languageTools.nib pkgs.alejandra ];
   };
   rust = {
     file = ../emacs/layers/rust.el;

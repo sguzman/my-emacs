@@ -86,7 +86,7 @@
     (should (executable-find "git"))
     (should (eq (lookup-key evil-normal-state-map (kbd "SPC g s")) #'magit-status)))
   (unless (equal (getenv "MY_EMACS_SKIP_LANGUAGE_TOOLS") "1")
-    (dolist (entry '((my-emacs-nix "nil" "alejandra")
+    (dolist (entry '((my-emacs-nix "nib" "alejandra")
                      (my-emacs-rust "rust-analyzer" "cargo" "rustc")
                      (my-emacs-python "ty" "ruff" "python3")
                      (my-emacs-lua "lua-language-server" "lua")
@@ -120,7 +120,7 @@
 (ert-deftest my-emacs-automatic-language-setup ()
   "Check file detection, server registration and automatic connection hooks."
   (require 'eglot)
-  (dolist (entry '((my-emacs-nix "flake.nix" nix-mode "nil" nix-mode-hook)
+  (dolist (entry '((my-emacs-nix "flake.nix" nix-mode "nib" nix-mode-hook)
                    (my-emacs-rust "main.rs" rust-mode "rust-analyzer" rust-mode-hook)
                    (my-emacs-python "main.py" python-mode "ty" python-mode-hook)
                    (my-emacs-lua "main.lua" lua-mode "lua-language-server" lua-mode-hook)
