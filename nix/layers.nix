@@ -5,7 +5,7 @@ in {
   git = {
     file = ../emacs/layers/git.el;
     packages = epkgs: [ epkgs.magit epkgs.diff-hl ];
-    tools = [ pkgs.git ];
+    tools = [ pkgs.git pkgs.diffutils ];
   };
   nix = {
     file = ../emacs/layers/nix.el;

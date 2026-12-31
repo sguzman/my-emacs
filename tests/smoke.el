@@ -14,6 +14,13 @@
   (should save-place-mode)
   (should recentf-mode))
 
+(ert-deftest my-emacs-hides-graphical-bars ()
+  (should-not menu-bar-mode)
+  (when (boundp 'tool-bar-mode)
+    (should-not tool-bar-mode))
+  (should (equal (alist-get 'menu-bar-lines default-frame-alist) 0))
+  (should (equal (alist-get 'tool-bar-lines default-frame-alist) 0)))
+
 (ert-deftest my-emacs-loads-byte-code ()
   (dolist (symbol '(my-emacs-format-buffer my-emacs-dashboard my-emacs-describe-layers
                    my-emacs-window-menu my-emacs-lsp-format))
@@ -113,7 +120,12 @@
   (when (featurep 'my-emacs-git)
     (should (locate-library "magit"))
     (should (executable-find "git"))
-    (should (eq (lookup-key evil-normal-state-map (kbd "SPC g s")) #'magit-status)))
+    (should global-diff-hl-mode)
+    (should diff-hl-flydiff-mode)
+    (should (eq (lookup-key evil-normal-state-map (kbd "SPC g s")) #'magit-status))
+    (should (eq (lookup-key evil-normal-state-map (kbd "SPC g n")) #'diff-hl-next-hunk))
+    (should (eq (lookup-key evil-normal-state-map (kbd "SPC g p")) #'diff-hl-previous-hunk))
+    (should (eq (lookup-key evil-normal-state-map (kbd "SPC g h")) #'diff-hl-show-hunk)))
   (unless (equal (getenv "MY_EMACS_SKIP_LANGUAGE_TOOLS") "1")
     (dolist (entry '((my-emacs-nix "nib" "alejandra")
                      (my-emacs-rust "rust-analyzer" "cargo" "rustc")

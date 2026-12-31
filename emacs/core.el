@@ -1,6 +1,13 @@
 ;;; core.el --- my-emacs base settings -*- lexical-binding: t; -*-
 
 (setq package-enable-at-startup nil)
+
+;; Keep the editing area free of the graphical menu and toolbar.
+(menu-bar-mode -1)
+(when (fboundp 'tool-bar-mode)
+  (tool-bar-mode -1))
+(setf (alist-get 'menu-bar-lines default-frame-alist) 0
+      (alist-get 'tool-bar-lines default-frame-alist) 0)
 (setq user-emacs-directory
       (file-name-as-directory
        (expand-file-name "my-emacs/"

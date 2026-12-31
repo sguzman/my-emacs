@@ -82,6 +82,17 @@ available. Avy uses the Torix home-row letters a s d f g h j k l for labels.
 Press Escape to cancel a jump. If Alt is intercepted by the desktop or
 terminal, check its shortcuts.
 
+## Git gutter and display
+
+Programming buffers show line numbers. In version-controlled files, diff-hl
+marks added, changed and deleted lines in the left fringe. The Git layer also
+updates these indicators while editing unsaved buffers. The terminal uses a
+margin for indicators when no graphical fringe is available.
+
+Use SPC g n or SPC g p to move between changes, SPC g h to inspect a change,
+and SPC g s to open Magit status. The graphical menu bar and toolbar are hidden.
+Commands remain available through SPC SPC.
+
 ## Fonts and appearance
 
 Graphical frames use Monaspace Krypton with the same weight mapping as the RSCode profile. Krypton Bold (700) is the default face and Krypton ExtraBold (800) is the bold face. Both italic variants are included. The launcher supplies a private fontconfig configuration with Nerd Font symbols and leaves system fonts unchanged.
