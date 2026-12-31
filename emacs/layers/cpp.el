@@ -1,7 +1,8 @@
 ;;; cpp.el --- C and C++ layer -*- lexical-binding: t; -*-
 
 (require 'eglot)
-(add-to-list 'eglot-server-programs '((c-mode c++-mode) . ("clangd")))
+;; Keep C's parent-mode match behind language-specific derived modes such as V.
+(add-to-list 'eglot-server-programs '((c-mode c++-mode) . ("clangd")) t)
 (dolist (hook '(c-mode-hook c++-mode-hook))
   (add-hook hook #'eglot-ensure)
   (add-hook hook
