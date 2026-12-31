@@ -67,6 +67,18 @@
   (should (eq (lookup-key evil-visual-state-map (kbd "SPC b b")) #'consult-buffer))
   (should-not (eq (lookup-key evil-insert-state-map (kbd "SPC")) my-emacs-leader-map)))
 
+(ert-deftest my-emacs-torix-navigation ()
+  (dolist (map (list evil-motion-state-map evil-normal-state-map evil-visual-state-map))
+    (dolist (binding '(("i" . evil-previous-line)
+                       ("j" . evil-backward-char)
+                       ("k" . evil-next-line)
+                       ("l" . evil-forward-char)))
+      (should (eq (lookup-key map (kbd (car binding))) (cdr binding)))))
+  (should (eq (lookup-key evil-normal-state-map (kbd "h")) #'evil-insert))
+  (should (eq (lookup-key evil-visual-state-map (kbd "h")) #'evil-insert))
+  (should (eq (lookup-key evil-visual-state-map (kbd "I")) evil-inner-text-objects-map))
+  (should (eq (lookup-key evil-operator-state-map (kbd "i")) evil-inner-text-objects-map)))
+
 (ert-deftest my-emacs-features-loaded ()
   (dolist (name '(system-theme appearance navigation editing help diagnostics org terminal debug))
     (should (featurep (intern (format "my-emacs-%s" name)))))

@@ -2,6 +2,18 @@
 
 (require 'persp-mode)
 (require 'transient)
+
+;; Torix navigation uses an inverted T in normal and visual states.
+;; Keep the operator state's i prefix for inner text objects such as diw.
+(dolist (map (list evil-motion-state-map evil-normal-state-map evil-visual-state-map))
+  (define-key map (kbd "i") #'evil-previous-line)
+  (define-key map (kbd "j") #'evil-backward-char)
+  (define-key map (kbd "k") #'evil-next-line)
+  (define-key map (kbd "l") #'evil-forward-char))
+(define-key evil-normal-state-map (kbd "h") #'evil-insert)
+;; Visual state normally uses i for inner objects and I for insertion.
+(define-key evil-visual-state-map (kbd "I") evil-inner-text-objects-map)
+(define-key evil-visual-state-map (kbd "h") #'evil-insert)
 (setq persp-auto-save-opt 1
       persp-auto-resume-time 0)
 (persp-mode 1)
@@ -14,9 +26,9 @@
 (transient-define-prefix my-emacs-window-menu ()
   "Manage windows."
   [["Move"
-    ("h" "Left" windmove-left :transient t)
-    ("j" "Down" windmove-down :transient t)
-    ("k" "Up" windmove-up :transient t)
+    ("i" "Up" windmove-up :transient t)
+    ("j" "Left" windmove-left :transient t)
+    ("k" "Down" windmove-down :transient t)
     ("l" "Right" windmove-right :transient t)]
    ["Arrange"
     ("s" "Split below" split-window-below :transient t)

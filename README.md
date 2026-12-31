@@ -51,6 +51,24 @@ Press Space in Evil normal, visual or motion state. Insert state keeps Space for
 
 Evil also provides modal editing and surround operations. The window and buffer menus stay open for repeated actions. Layouts use persp-mode and can be saved and restored manually.
 
+## Torix movement
+
+In Evil normal and visual states, use the inverted T on the keyboard.
+
+| Key | Action |
+| --- | --- |
+| i | Up |
+| j | Left |
+| k | Down |
+| l | Right |
+| h | Enter insert state |
+
+The window menu (SPC w .) uses the same directions. Insert state still types
+normally. In operator-pending state, i remains the inner text-object prefix,
+so diw still deletes an inner word. In visual state, use I w to select an
+inner word and h to insert. Normal-state I still inserts at the first
+nonblank character. Other word and scrolling bindings retain their Evil defaults.
+
 ## Fonts and appearance
 
 Graphical frames use Monaspace Krypton with the same weight mapping as the RSCode profile. Krypton Bold (700) is the default face and Krypton ExtraBold (800) is the bold face. Both italic variants are included. The launcher supplies a private fontconfig configuration with Nerd Font symbols and leaves system fonts unchanged.
