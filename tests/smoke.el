@@ -110,10 +110,7 @@
                   (caddr entry)))
       (with-temp-buffer
         ;; Avoid starting external language servers during this test.
-        (let ((my-emacs-lean-mode-hook nil)
-              (my-emacs-v-mode-hook nil)
-              (my-emacs-blood-mode-hook nil)
-              (haskell-mode-hook nil))
+        (delay-mode-hooks
           (funcall (caddr entry))
           (should (eq major-mode (caddr entry))))))))
 

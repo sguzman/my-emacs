@@ -11,7 +11,11 @@
 (add-hook 'dired-mode-hook #'nerd-icons-dired-mode)
 (setq highlight-indent-guides-method 'character
       highlight-indent-guides-auto-enabled t)
-(add-hook 'prog-mode-hook #'highlight-indent-guides-mode)
+(defun my-emacs-enable-indent-guides ()
+  "Enable graphical indentation guides in programming buffers."
+  (when (display-graphic-p)
+    (highlight-indent-guides-mode 1)))
+(add-hook 'prog-mode-hook #'my-emacs-enable-indent-guides)
 
 (defun my-emacs-breadcrumb ()
   "Return the cached project path and current mode for the header line."

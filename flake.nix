@@ -15,7 +15,7 @@
       languages = mkMyEmacs { inherit pkgs; layers = allLayers; };
       languageSmoke = mkMyEmacs { inherit pkgs; layers = allLayers; includeTools = false; };
       smoke = package: expected: skipTools: pkgs.runCommand "my-emacs-smoke" {
-        nativeBuildInputs = [ package ];
+        nativeBuildInputs = [ package ] ++ pkgs.lib.optionals skipTools [ pkgs.git ];
       } ''
         export HOME="$TMPDIR/home"
         export XDG_STATE_HOME="$TMPDIR/state"
