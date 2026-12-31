@@ -26,11 +26,13 @@
 (setq evil-want-keybinding nil
       evil-want-C-u-scroll nil
       evil-default-state 'normal
+      evil-undo-system 'undo-fu
       which-key-idle-delay 0.4
       inhibit-startup-screen t
       completion-styles '(orderless basic)
       completion-category-overrides '((file (styles partial-completion))))
 
+(require 'undo-fu)
 (require 'evil)
 (require 'which-key)
 (require 'vertico)
@@ -213,8 +215,8 @@
 (my-emacs-leader-prefix "t" "Toggles")
 (define-key my-emacs-leader-map (kbd "t t") #'my-emacs-toggle-theme)
 
-(provide 'my-emacs-core)
-;;; core.el ends here
-
 (define-key my-emacs-leader-map (kbd "t f") #'my-emacs-toggle-format-on-save)
 (define-key my-emacs-leader-map (kbd "t c") #'my-emacs-byte-compile-on-save-mode)
+
+(provide 'my-emacs-core)
+;;; core.el ends here

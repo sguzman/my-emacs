@@ -12,6 +12,7 @@ let
     <fontconfig>
       <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
       <dir>${font}/share/fonts</dir>
+      <dir>${pkgs.nerd-fonts.symbols-only}/share/fonts</dir>
       <cachedir prefix="xdg">fontconfig</cachedir>
     </fontconfig>
   '';

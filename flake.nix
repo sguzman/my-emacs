@@ -8,15 +8,20 @@
       pins = import ./.tack;
       pkgs = import pins.nixpkgs { inherit system; };
       mkMyEmacs = import ./nix/mk-emacs.nix;
+      languageTools = import ./nix/language-tools.nix { inherit pkgs; };
+      allLayers = [ "git" "nix" "rust" "python" "ruby" "cpp" "haskell" "lean" "v" "blood" ];
       base = mkMyEmacs { inherit pkgs; };
       development = mkMyEmacs { inherit pkgs; layers = [ "git" "nix" "rust" "python" ]; };
-      smoke = package: expected: pkgs.runCommand "my-emacs-smoke" {
+      languages = mkMyEmacs { inherit pkgs; layers = allLayers; };
+      languageSmoke = mkMyEmacs { inherit pkgs; layers = allLayers; includeTools = false; };
+      smoke = package: expected: skipTools: pkgs.runCommand "my-emacs-smoke" {
         nativeBuildInputs = [ package ];
       } ''
         export HOME="$TMPDIR/home"
         export XDG_STATE_HOME="$TMPDIR/state"
         export MY_EMACS_DISABLE_NATIVE_COMP=1
         export MY_EMACS_TEST_LAYERS="${expected}"
+        export MY_EMACS_SKIP_LANGUAGE_TOOLS="${if skipTools then "1" else "0"}"
         mkdir -p "$HOME"
         my-emacs --batch -l ${./tests/smoke.el} -f ert-run-tests-batch-and-exit
         touch "$out"
@@ -31,7 +36,8 @@
       homeManagerModules.default = import ./nix/home-manager.nix;
       packages.${system} = {
         default = base;
-        inherit development;
+        inherit development languages;
+        inherit (languageTools) blood vls;
         inherit (pkgs) tack rom;
       };
       apps.${system}.build = {
@@ -40,8 +46,17 @@
       };
       checks.${system} = {
         fonts = (import ./nix/fonts.nix { inherit pkgs; }).check;
-        base = smoke base "git";
-        development = smoke development "git nix rust python";
+        base = smoke base "git" false;
+        development = smoke development "git nix rust python" false;
+        # Exercise all Lisp layers without building every language toolchain.
+        languages = smoke languageSmoke (pkgs.lib.concatStringsSep " " allLayers) true;
+        language-tools = pkgs.runCommand "my-emacs-language-tools" {
+          nativeBuildInputs = [ languageTools.blood languageTools.vls ];
+        } ''
+          test -x ${languageTools.blood}/bin/blood
+          test -x ${languageTools.vls}/bin/vls
+          touch "$out"
+        '';
         tools = pkgs.runCommand "my-emacs-tools" {
           nativeBuildInputs = [ pkgs.tack pkgs.rom ];
         } ''

@@ -1,98 +1,130 @@
 # my-emacs
 
-A Nix-native Emacs distribution with Evil modal editing, a Space leader and optional language layers.
+A Nix-native, Spacemacs-inspired Emacs distribution. Evil provides modal editing, Space opens the leader map, and Nix selects language layers and their tools. The interface includes a dashboard, a Spacemacs-style mode line, project breadcrumbs and file icons.
 
 ## Start
 
 On x86_64 Linux with Nix flakes enabled, run from this checkout
 
-```sh
+~~~sh
 nix run .
 nix run .#development
-```
+~~~
 
-The default includes Git. The development example also enables Nix, Rust and Python. The launcher keeps your existing Emacs init untouched and stores writable state under `$XDG_STATE_HOME/my-emacs/` or `~/.local/state/my-emacs/`.
+The default includes Git. The development profile adds Nix, Rust and Python. An all-language profile is also available
+
+~~~sh
+nix run .#languages
+~~~
+
+This profile includes Ruby, C/C++, Haskell, Lean, V and Blood as well. It can download large toolchains. The launcher keeps your existing Emacs init untouched and stores writable state under $XDG_STATE_HOME/my-emacs/ or ~/.local/state/my-emacs/.
 
 ## Space leader
 
-The leader works in Evil normal and visual states. Insert mode keeps Space for typing.
+Press Space in Evil normal, visual or motion state. Insert state keeps Space for typing. Which-key displays available bindings after a short pause.
 
 | Keys | Action |
 | --- | --- |
-| `SPC SPC` | Run an Emacs command |
-| `SPC f f` / `SPC f s` / `SPC f r` | Find, save or reopen a file |
-| `SPC b b` / `SPC b k` | Switch or kill a buffer |
-| `SPC w w` / `SPC w s` / `SPC w v` / `SPC w d` | Navigate, split or close windows |
-| `SPC p f` / `SPC p p` / `SPC p c` | Find project files, switch project or compile |
-| `SPC s p` / `SPC s l` | Search a project or buffer |
-| `SPC g s` | Magit status |
-| `SPC m f` / `SPC m t` | Format or test using the active language layer |
-| `SPC t t` / `SPC t f` / `SPC t c` | Toggle the theme, format on save, or Lisp byte compilation on save |
+| SPC SPC | Run an Emacs command |
+| SPC f D / SPC f t | Open the dashboard or Treemacs |
+| SPC f f / SPC f s / SPC f r | Find, save or reopen a file |
+| SPC b b / SPC b k / SPC b . | Switch, kill or open the buffer menu |
+| SPC w w / SPC w s / SPC w v / SPC w d | Navigate, split or close windows |
+| SPC w . | Open the window menu |
+| SPC l l / SPC l n / SPC l p / SPC l d | Switch, cycle or delete a layout |
+| SPC l s / SPC l r | Save or restore layouts |
+| SPC p f / SPC p p / SPC p c | Find project files, switch project or compile |
+| SPC s p / SPC s l | Search a project or buffer |
+| SPC g s / SPC g b / SPC g d / SPC g l / SPC g w | Git status, blame, diff, log or worktrees |
+| SPC m f / SPC m t | Format or test using the active language layer |
+| SPC m g d / SPC m g r / SPC m g b | Find definitions, references or return |
+| SPC m r / SPC m a | Rename or request Eglot code actions |
+| SPC e l / SPC e n / SPC e p / SPC e b / SPC e a | List, navigate or inspect diagnostics |
+| SPC x e / SPC x c / SPC x a | Expand a region or mark the next or all matches |
+| SPC h f / SPC h v / SPC h k / SPC h o | Look up a function, variable, key or symbol |
+| SPC h m / SPC h b / SPC h l | Describe mode, bindings or layers |
+| SPC o a / SPC o c / SPC o l | Open Org agenda, capture or store a link |
+| SPC a t / SPC a v | Open a Fish terminal in this or another window |
+| SPC d d / SPC d b / SPC d n / SPC d s / SPC d c / SPC d q | Start, set a breakpoint, step, continue or quit debugging |
+| SPC t t / SPC t f / SPC t c | Toggle the theme, format on save or Lisp compilation on save |
 
-Which-key displays available bindings after a short pause. Vertico, Orderless, Marginalia and Consult provide completion and navigation. The initial theme is Modus Operandi.
+Evil also provides modal editing and surround operations. The window and buffer menus stay open for repeated actions. Layouts use persp-mode and can be saved and restored manually.
 
-## Fonts
+## Fonts and appearance
 
-Graphical frames use Monaspace Krypton with the same weight mapping as the RSCode profile. Krypton Bold (700) is the default face and Krypton ExtraBold (800) is the bold face. Both italic variants are included. The launcher supplies a private fontconfig configuration and leaves system fonts unchanged.
+Graphical frames use Monaspace Krypton with the same weight mapping as the RSCode profile. Krypton Bold (700) is the default face and Krypton ExtraBold (800) is the bold face. Both italic variants are included. The launcher supplies a private fontconfig configuration with Nerd Font symbols and leaves system fonts unchanged.
 
-Terminal frames use the terminal emulator's font settings. The font-selection check runs in Nix; graphical rendering still depends on the local display.
+Terminal frames use the terminal emulator's font settings. The font-selection check runs in Nix. Graphical rendering still depends on the local display.
+
+The initial theme is Modus Operandi. Use SPC t t to switch to Modus Vivendi. Project file buffers show a breadcrumb in the header line. Programming buffers enable indentation guides.
 
 ## Lisp compilation
 
-Each Nix build byte-compiles the bundled configuration and enabled layers. The launcher loads the resulting `.elc` files. After editing the checkout, run `nix run .` again to build and launch the updated configuration.
+Each Nix build byte-compiles the bundled core, features and enabled layers. The launcher loads the resulting .elc files. After editing the checkout, run nix run . again to build and launch the updated configuration.
 
-For writable local Emacs Lisp files, saving in `emacs-lisp-mode` also produces a neighboring `.elc` file. Use `SPC t c` to toggle this for the current buffer. Compilation does not evaluate the saved file in the running session. Use `M-x eval-buffer` when you want to apply its definitions immediately. Remote files, Nix store files and files marked `no-byte-compile` are skipped.
+For writable local Emacs Lisp files, saving in emacs-lisp-mode also produces a neighboring .elc file. Use SPC t c to toggle this for the current buffer. Compilation does not evaluate the saved file in the running session. Use M-x eval-buffer to apply its definitions immediately. Remote files, Nix store files and files marked no-byte-compile are skipped.
 
-When Emacs supports native compilation, it also uses asynchronous native compilation with a writable cache under the my-emacs state directory. Set `MY_EMACS_DISABLE_NATIVE_COMP=1` to disable that behavior for a launch.
+When Emacs supports native compilation, it also uses asynchronous native compilation with a writable cache under the my-emacs state directory. Set MY_EMACS_DISABLE_NATIVE_COMP=1 to disable that behavior for a launch.
 
 ## Pins and build progress
 
-Tack owns the package-source pin. `.tack/pins.toml` follows `nixos-26.11`, and `.tack/pins.lock.json` records the exact revision and hash. The flake imports that pin and has no separate nixpkgs input or `flake.lock`.
+Tack owns the package-source pin. .tack/pins.toml follows nixos-26.11, and .tack/pins.lock.json records the exact revision and hash. The flake imports that pin and has no separate nixpkgs input or flake.lock.
 
-```sh
+~~~sh
 nix develop
 tack look
 tack update
 nix flake check
-```
+~~~
 
-Review and commit the lockfile diff after an update. The vendored Tack resolver is licensed under EUPL-1.2 in `LICENSE.tack`.
+Review and commit the lockfile diff after an update. The vendored Tack resolver is licensed under EUPL-1.2 in LICENSE.tack.
 
 For visual build progress, use
 
-```sh
+~~~sh
 nix run .#build
 # Or, inside nix develop
 rom build .#development
-```
+~~~
 
 The development shell also supplies Fish, Starship, McFly, fzf, zoxide, fd and eza. It does not change your login shell.
 
 ## Language layers
 
-The Nix layer provides nixd and Alejandra. Rust uses Eglot and rust-analyzer, with Cargo tests and language-server formatting. Python uses ty, Ruff and pytest commands. The project must provide its own toolchain and dependencies. Launch Emacs from the project's Nix development shell or activated environment so project commands inherit it. Format with `SPC m f`. Toggle format on save for a buffer with `SPC t f`. Tests run through `SPC m t` in the project root.
+| Layer | Integration |
+| --- | --- |
+| Git | Magit and diff-hl |
+| Nix | nix-mode, nixd and Alejandra |
+| Rust | rust-mode, rust-analyzer, formatting and Cargo tests |
+| Python | ty, Ruff and pytest commands |
+| Ruby | ruby-mode, ruby-lsp and a configurable test command |
+| C/C++ | Built-in modes and clangd |
+| Haskell | haskell-mode, HLS and Cabal tests |
+| Lean | Basic Lean 4 mode and the Lean server |
+| V | Basic V mode, VLS and V tests |
+| Blood | Basic syntax mode and Blood tests |
 
-Language servers start when a supported buffer opens. Python tests require pytest in the project environment. V and Blood adapters remain open for later work.
+The language servers start when supported buffers open. Project toolchains and dependencies must be compatible with their servers. Python tests require pytest in the project environment. Ruby tests default to bundle exec rake test. Customize the Ruby, Haskell or V test command with the corresponding my-emacs-*-test-command variable. Lean has no infoview integration yet. Blood has no language server integration yet. V uses the .v extension when its layer is enabled, which can conflict with other languages using that extension.
 
 ## Home Manager
 
-Import `inputs.my-emacs.homeManagerModules.default` and configure
+Import inputs.my-emacs.homeManagerModules.default and configure
 
-```nix
+~~~nix
 programs.my-emacs = {
   enable = true;
   layers = [ "git" "nix" "rust" "python" ];
 };
-```
+~~~
 
-The module installs `my-emacs` using the consuming Home Manager configuration's `pkgs`. To use the exact standalone pin, build the flake's default package instead.
+The module installs my-emacs using the consuming Home Manager configuration's pkgs. To use the exact standalone pin, build the flake's default package instead.
 
 ## Extend and verify
 
-Add layers to `nix/layers.nix` and their Lisp files to `emacs/layers/`. The flake exports `lib.mkMyEmacs { inherit pkgs; layers = [ "git" "rust" ]; }` for custom profiles.
+Add layers to nix/layers.nix and their Lisp files to emacs/layers/. Shared features live in emacs/features/. The flake exports lib.mkMyEmacs { inherit pkgs; layers = [ "git" "rust" ]; } for custom profiles.
 
-```sh
+~~~sh
 nix flake check
-```
+~~~
 
-Checks build both profiles, run ERT tests for leader bindings and layer dependencies, and verify Tack and ROM are available. Graphical startup and live language-server sessions require an interactive test.
+Checks build the default and development profiles, compile and exercise all language layers, build the pinned Blood and VLS tools, verify font selection, and run ERT tests for leader bindings and configuration. The all-language Lisp smoke test omits language toolchain builds. Graphical startup, live language servers, debugging and terminal interaction need a local session.
