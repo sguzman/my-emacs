@@ -9,7 +9,7 @@ let
   epkgs = pkgs.emacsPackagesFor emacs;
   editor = epkgs.emacsWithPackages (packages:
     (with packages; [
-      evil which-key vertico orderless marginalia consult evil-collection undo-fu
+      evil which-key vertico orderless marginalia consult evil-collection undo-fu avy
       spaceline nerd-icons nerd-icons-dired highlight-indent-guides
       persp-mode treemacs treemacs-evil transient expand-region multiple-cursors
       evil-surround helpful dape vterm

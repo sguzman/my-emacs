@@ -67,7 +67,20 @@ The window menu (SPC w .) uses the same directions. Insert state still types
 normally. In operator-pending state, i remains the inner text-object prefix,
 so diw still deletes an inner word. In visual state, use I w to select an
 inner word and h to insert. Normal-state I still inserts at the first
-nonblank character. Other word and scrolling bindings retain their Evil defaults.
+nonblank character.
+
+| Key | Action |
+| --- | --- |
+| Alt+j / Alt+l | Previous or next word |
+| Alt+i / Alt+k | Scroll and move the cursor up or down about half a screen |
+| SPC j | Label visible words and jump by typing a label |
+| SPC k | Label visible lines and jump to one |
+| SPC J | Type a character or short search, then choose a matching label |
+
+These bindings work in normal and visual states. Vim's w and b remain
+available. Avy uses the Torix home-row letters a s d f g h j k l for labels.
+Press Escape to cancel a jump. If Alt is intercepted by the desktop or
+terminal, check its shortcuts.
 
 ## Fonts and appearance
 

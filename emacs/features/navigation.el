@@ -2,6 +2,20 @@
 
 (require 'persp-mode)
 (require 'transient)
+(require 'avy)
+
+;; Use the same directions for word movement and half-screen scrolling.
+(dolist (map (list evil-motion-state-map evil-normal-state-map evil-visual-state-map))
+  (define-key map (kbd "M-j") #'evil-backward-word-begin)
+  (define-key map (kbd "M-l") #'evil-forward-word-begin)
+  (define-key map (kbd "M-i") #'evil-scroll-up)
+  (define-key map (kbd "M-k") #'evil-scroll-down))
+
+;; Label visible targets using the home row on the Torix.
+(setq avy-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l))
+(define-key my-emacs-leader-map (kbd "j") #'avy-goto-word-0)
+(define-key my-emacs-leader-map (kbd "k") #'avy-goto-line)
+(define-key my-emacs-leader-map (kbd "J") #'avy-goto-char-timer)
 
 ;; Torix navigation uses an inverted T in normal and visual states.
 ;; Keep the operator state's i prefix for inner text objects such as diw.
