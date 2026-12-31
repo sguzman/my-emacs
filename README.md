@@ -31,6 +31,12 @@ The leader works in Evil normal and visual states. Insert mode keeps Space for t
 
 Which-key displays available bindings after a short pause. Vertico, Orderless, Marginalia and Consult provide completion and navigation. The initial theme is Modus Operandi.
 
+## Fonts
+
+Graphical frames use Monaspace Krypton with the same weight mapping as the RSCode profile. Krypton Bold (700) is the default face and Krypton ExtraBold (800) is the bold face. Both italic variants are included. The launcher supplies a private fontconfig configuration and leaves system fonts unchanged.
+
+Terminal frames use the terminal emulator's font settings. The font-selection check runs in Nix; graphical rendering still depends on the local display.
+
 ## Lisp compilation
 
 Each Nix build byte-compiles the bundled configuration and enabled layers. The launcher loads the resulting `.elc` files. After editing the checkout, run `nix run .` again to build and launch the updated configuration.

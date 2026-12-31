@@ -9,6 +9,7 @@ let
   editor = epkgs.emacsWithPackages (packages:
     (with packages; [ evil which-key vertico orderless marginalia consult evil-collection ])
     ++ lib.concatMap (layer: layer.packages packages) selected);
+  fonts = import ./fonts.nix { inherit pkgs; };
   tools = [ pkgs.ripgrep ] ++ lib.concatMap (layer: layer.tools) selected;
   compiled = pkgs.runCommand "my-emacs-byte-compiled" { } ''
     export HOME="$TMPDIR/home"
@@ -34,6 +35,7 @@ pkgs.writeShellApplication {
   name = "my-emacs";
   runtimeInputs = tools;
   text = ''
+    export FONTCONFIG_FILE=${fonts.config}
     exec ${editor}/bin/emacs --no-init-file --load ${init} "$@"
   '';
 }

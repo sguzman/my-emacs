@@ -191,6 +191,25 @@
     (load-theme next t)))
 
 (load-theme 'modus-operandi t)
+
+(defconst my-emacs-font-family "My Emacs Mono"
+  "Font family mapping Krypton Bold to normal and ExtraBold to bold.")
+
+(defun my-emacs-apply-font (frame)
+  "Apply the packaged Krypton faces to graphical FRAME."
+  (when (display-graphic-p frame)
+    (if (find-font (font-spec :family my-emacs-font-family :weight 'normal) frame)
+        (progn
+          (dolist (face '(default fixed-pitch))
+            (set-face-attribute face frame :family my-emacs-font-family :weight 'normal))
+          (dolist (face '(bold bold-italic))
+            (when (facep face)
+              (set-face-attribute face frame :family my-emacs-font-family :weight 'bold))))
+      (message "my-emacs: font %s unavailable" my-emacs-font-family))))
+
+(add-hook 'after-make-frame-functions #'my-emacs-apply-font)
+(dolist (frame (frame-list))
+  (my-emacs-apply-font frame))
 (my-emacs-leader-prefix "t" "Toggles")
 (define-key my-emacs-leader-map (kbd "t t") #'my-emacs-toggle-theme)
 

@@ -39,6 +39,7 @@
         program = "${build}/bin/my-emacs-build";
       };
       checks.${system} = {
+        fonts = (import ./nix/fonts.nix { inherit pkgs; }).check;
         base = smoke base "git";
         development = smoke development "git nix rust python";
         tools = pkgs.runCommand "my-emacs-tools" {
